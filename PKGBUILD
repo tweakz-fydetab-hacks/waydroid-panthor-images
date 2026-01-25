@@ -1,7 +1,7 @@
 # Maintainer: itzTweak <itzTweak@pm.me>
 pkgname=waydroid-panthor-images
 pkgver=240416
-pkgrel=4
+pkgrel=1
 pkgdesc="Pre-built Waydroid images with Panthor GPU support"
 arch=('aarch64')
 url="https://github.com/WillzenZou/armbian_fork_build"
