@@ -8,6 +8,7 @@ url="https://github.com/WillzenZou/armbian_fork_build"
 license=('Apache')
 depends=('waydroid')
 optdepends=('waydroid-panthor-config: FydeTab Duo binder and init services')
+install=${pkgname}.install
 options=('!strip')
 
 # GitHub release tarball containing system.img and vendor.img
