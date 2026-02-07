@@ -1,0 +1,48 @@
+post_install() {
+    echo "===> Waydroid Panthor images installed"
+    echo ""
+
+    # If the config package is installed and we're on a booted system,
+    # trigger initialization automatically so the user doesn't have to.
+    if [ -d /run/systemd/system ]; then
+        if [ -x /usr/local/bin/waydroid-panthor-init ]; then
+            if [ ! -f /var/lib/waydroid/.panthor-initialized ]; then
+                echo "     waydroid-panthor-config detected, running initialization..."
+
+                # Ensure binder infrastructure is up
+                systemctl start dev-binderfs.mount 2>/dev/null || true
+                systemctl start waydroid-binder-setup.service 2>/dev/null || true
+
+                # Run the init script
+                /usr/local/bin/waydroid-panthor-init || true
+
+                # Start the container service so sessions work immediately
+                systemctl start waydroid-container.service 2>/dev/null || true
+            else
+                echo "     Waydroid already initialized (flag file exists)"
+            fi
+        else
+            echo "     Install waydroid-panthor-config to configure Panthor GPU support"
+        fi
+    fi
+
+    echo ""
+    echo "     Images installed to /var/lib/waydroid/images/"
+}
+
+post_upgrade() {
+    post_install
+}
+
+pre_remove() {
+    echo "===> Removing Waydroid Panthor images..."
+
+    # Stop waydroid if running
+    if [ -d /run/systemd/system ]; then
+        systemctl stop waydroid-container.service 2>/dev/null || true
+        waydroid session stop 2>/dev/null || true
+    fi
+
+    # Remove initialization flag so re-init runs on reinstall
+    rm -f /var/lib/waydroid/.panthor-initialized 2>/dev/null || true
+}
